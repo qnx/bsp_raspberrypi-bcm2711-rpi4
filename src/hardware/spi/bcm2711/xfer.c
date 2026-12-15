@@ -57,6 +57,7 @@ int bcm2711spi_xfer(void *const hdl, spi_dev_t *const spi_dev, uint8_t *const bu
     const uintptr_t base = spi->vbase;
     const spi_cfg_t *const cfg = &spi_dev->devinfo.cfg;
     int             status = EOK;
+    uint32_t        cdiv;
 
     spi->dma_active = false;
 
@@ -105,6 +106,15 @@ int bcm2711spi_xfer(void *const hdl, spi_dev_t *const spi_dev, uint8_t *const bu
     spi->dtime = (spi->xlen * 1000 * 1000) / cfg->clock_rate;
     if (spi->dtime == 0) {
         spi->dtime = 1;
+    }
+
+    /* CLK is one register for all the chip selects, and the last transfer
+     * or set-up may have been for another device at another rate: set this
+     * device's.
+     */
+    if (spi_dev->devinfo.current_clkrate != 0) {
+        cdiv = (uint32_t)(spi->input_clk / spi_dev->devinfo.current_clkrate);
+        out32((base + BCM2711_SPI_CLK), (cdiv >= BCM2711_SPI_MAX_CDIV) ? 0 : cdiv);
     }
 
     /* Reset the SPI interface

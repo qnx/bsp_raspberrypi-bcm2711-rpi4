@@ -349,6 +349,12 @@ int bcm2711spi_dmaxfer(void *const hdl, spi_dev_t *spi_dev, dma_addr_t * const a
     out32((base + BCM2711_SPI_CS), 0x0);
     out32((base + BCM2711_SPI_CS), in32((base + BCM2711_SPI_CS)) | ((SPI_CS_CLEAR_CLRTXFIFO | SPI_CS_CLEAR_CLRRXFIFO) << SPI_CS_CLEAR));
 
+    /* CLK is one register for all the chip selects: set this device's rate. */
+    if (spi_dev->devinfo.current_clkrate != 0) {
+        val = (uint32_t)(spi->input_clk / spi_dev->devinfo.current_clkrate);
+        out32((base + BCM2711_SPI_CLK), (val >= BCM2711_SPI_MAX_CDIV) ? 0 : val);
+    }
+
     /* Set SPI DLEN */
     out32((base + BCM2711_SPI_DLEN), spi->xlen);
 
