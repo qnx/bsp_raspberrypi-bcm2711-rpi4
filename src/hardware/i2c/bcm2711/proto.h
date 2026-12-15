@@ -98,7 +98,7 @@ typedef struct _bcm2711_dev {
 #define CTRREG_READ                     (0x1U)      // bit 1   Read Transfer
 
 #define BCM2711_I2C_STATREG_OFF         (0x04U)
-#define STATREG_MASK                    (0x000001FFU)
+#define STATREG_MASK                    (0x000003FFU)   // bits 9:0, CLKT included
 #define STATREG_CLKT                    (0x200U)   // bit 9 Clock Stretch Timeout
 #define STATREG_ERR                     (0x100U)   // bit 8 ACK Error
 #define STATREG_RXF                     (0x80U)    // bit 7 FIFO Full
